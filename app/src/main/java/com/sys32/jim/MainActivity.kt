@@ -134,6 +134,7 @@ private fun JimApp(store: TrainingStore) {
             AlertDialog(onDismissRequest={selectedExercise=null},containerColor=Panel,title={Text(ex.name,color=Paper,fontWeight=FontWeight.Bold)},text={
                 Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     Text("${ex.muscle.uppercase()}  •  ${ex.detail}",color=Lime,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    MotionPreview(ex, Modifier.fillMaxWidth())
                     Text("EQUIPMENT  /  ${ex.equipment}",color=Muted,fontSize=11.sp)
                     Text("HOW TO",color=Lime,fontWeight=FontWeight.Bold,fontSize=10.sp);Text(ex.instructions,color=Paper)
                     Text("FORM CUES",color=Lime,fontWeight=FontWeight.Bold,fontSize=10.sp);Text(ex.cues,color=Paper)
@@ -215,6 +216,7 @@ private fun ExploreScreen(search:String,onSearch:(String)->Unit,onSelect:(Exerci
         item { Header("MOVEMENT LIBRARY","Explore movement.") }
         item { OutlinedTextField(value=search,onValueChange=onSearch,modifier=Modifier.fillMaxWidth(),placeholder={Text("Search exercise, muscle or equipment")},leadingIcon={Icon(Icons.Rounded.Search,null)},trailingIcon={if(search.isNotEmpty()) IconButton(onClick={onSearch("")}){Icon(Icons.Rounded.Close,null)}},shape=RoundedCornerShape(15.dp),singleLine=true,colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Lime,unfocusedBorderColor=Panel2,focusedTextColor=Paper,unfocusedTextColor=Paper)) }
         item { Text("${filtered.size} MOVEMENTS",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.3.sp) }
+        item { MotionPreview(TrainingData.catalog.first { it.id=="squat" }, Modifier.fillMaxWidth()) }
         items(filtered){ExerciseRow(it){onSelect(it)}}
         if(filtered.isEmpty()) item { EmptyCard("No exercises match that search. Try a muscle group or equipment name.") }
     }
@@ -231,6 +233,7 @@ private fun WorkoutScreen(plan:List<Exercise>,index:Int,onIndex:(Int)->Unit,sets
                 Text("EXERCISE ${index+1} / ${plan.size}",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 Text(ex.name,color=Paper,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
                 Text("${ex.muscle.uppercase()} • ${ex.detail}",color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                MotionPreview(ex, Modifier.fillMaxWidth())
                 Text(ex.instructions,color=Paper,fontSize=13.sp)
                 Text("CUE  /  ${ex.cues}",color=Muted,fontSize=11.sp)
                 Text("${sets.count{it.exerciseId==ex.id}} of ${ex.sets} sets logged  •  Target ${ex.reps} reps",color=Lime,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -298,6 +301,36 @@ private fun ThemePickerScreen(selected:String,onSelect:(String)->Unit,modifier:M
     }
 }
 
+@Composable
+private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
+ val transition=rememberInfiniteTransition(label="motion-preview")
+ val phase by transition.animateFloat(initialValue=0f,targetValue=1f,animationSpec=infiniteRepeatable(animation=tween(1700),repeatMode=RepeatMode.Reverse),label="rep-phase")
+ val isSquat=exercise.id in setOf("squat","bridge","rdl")
+ val isPush=exercise.id in setOf("pushup","bench","ohp","incline_db")
+ val isCurl=exercise.id in setOf("curl","triceps")
+ Column(modifier.clip(RoundedCornerShape(18.dp)).background(Panel2).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){Text("LIVE MOVEMENT PREVIEW",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Spacer(Modifier.weight(1f));Text("2D FORM GUIDE",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)}
+  Canvas(Modifier.fillMaxWidth().height(142.dp)){
+   val cx=size.width*.5f;val floor=size.height*.88f
+   val rise=phase*size.height*(if(isSquat).12f else .08f)
+   val head=Offset(cx-size.width*.12f,floor-size.height*.69f+rise*.15f)
+   val shoulder=Offset(cx-size.width*.12f,floor-size.height*.53f+rise*.3f)
+   val hip=Offset(cx-size.width*.08f,floor-size.height*.31f+if(isSquat)rise else rise*.2f)
+   val elbow=Offset(cx+size.width*.10f,shoulder.y+size.height*(if(isCurl)-.04f else .09f)+(if(isCurl)phase else 0f)*size.height*.11f)
+   val hand=Offset(cx+size.width*.20f,shoulder.y+size.height*(if(isPush).08f else .20f)+(if(isPush)phase else 0f)*size.height*.10f)
+   val knee=Offset(cx+size.width*.02f,floor-size.height*.16f+(if(isSquat)phase else 0f)*size.height*.10f)
+   val foot=Offset(cx+size.width*.16f,floor)
+   val bone=Color(0xFFB8C2B7)
+   drawLine(bone,head,shoulder,strokeWidth=5.dp.toPx());drawLine(Lime,shoulder,hip,strokeWidth=7.dp.toPx())
+   drawLine(bone,shoulder,elbow,strokeWidth=5.dp.toPx());drawLine(bone,elbow,hand,strokeWidth=5.dp.toPx())
+   drawLine(bone,hip,knee,strokeWidth=6.dp.toPx());drawLine(bone,knee,foot,strokeWidth=6.dp.toPx())
+   drawCircle(Lime,10.dp.toPx(),head);drawCircle(Lime,5.dp.toPx(),shoulder);drawCircle(Lime,5.dp.toPx(),hip);drawCircle(Lime,5.dp.toPx(),knee)
+   drawLine(Color(0xFF65734E),Offset(size.width*.17f,floor+2.dp.toPx()),Offset(size.width*.83f,floor+2.dp.toPx()),strokeWidth=2.dp.toPx())
+   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(Lime,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(Lime,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(Lime,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
+  }
+  Text(exercise.cues,color=Paper,fontSize=10.sp)
+ }
+}
 @Composable
 private fun Header(kicker:String,title:String){Column(verticalArrangement=Arrangement.spacedBy(5.dp)){Text(kicker,color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.7.sp);Text(title,color=Paper,fontSize=28.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-.7).sp)}}
 @Composable
