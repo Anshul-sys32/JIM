@@ -11,23 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out pinned OpenReps animation assets
-        uses: actions/checkout@v4
-        with:
-          repository: murillowelsi/openreps
-          ref: 24607f40d33efed4be73fa675316bf91b129367c
-          path: openreps-assets
-
       - name: Bundle exercise-specific offline animations
         shell: bash
         run: |
           set -euo pipefail
-          source_dir="openreps-assets/media/male"
+          base="https://raw.githubusercontent.com/murillowelsi/openreps/24607f40d33efed4be73fa675316bf91b129367c"
           target_dir="app/src/main/assets/viewer/media"
           mkdir -p "$target_dir"
           while IFS='|' read -r jim_id source_id; do
-            cp "$source_dir/small/$source_id.webp" "$target_dir/$jim_id.webp"
-            cp "$source_dir/still/$source_id.png" "$target_dir/$jim_id.png"
+            curl -fsSL "$base/media/male/small/$source_id.webp" -o "$target_dir/$jim_id.webp"
+            curl -fsSL "$base/media/male/still/$source_id.png" -o "$target_dir/$jim_id.png"
           done <<'MAPPINGS'
           bench|barbell-bench-press
           pushup|push-ups
@@ -49,7 +42,7 @@ jobs:
           plank|plank
           deadbug|dead-bug
           MAPPINGS
-          cp openreps-assets/LICENSE-MEDIA app/src/main/assets/viewer/OPENREPS-LICENSE-MEDIA.txt
+          curl -fsSL "$base/LICENSE-MEDIA" -o app/src/main/assets/viewer/OPENREPS-LICENSE-MEDIA.txt
           test "$(find "$target_dir" -maxdepth 1 -name '*.webp' | wc -l)" -eq 19
           test "$(find "$target_dir" -maxdepth 1 -name '*.png' | wc -l)" -eq 19
 
@@ -57,7 +50,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Bundle the offline Three.js viewer
+      - name: Bundle the offline exercise viewer
         run: |
           npm install --prefix viewer --no-audit --no-fund
           npm run build --prefix viewer
