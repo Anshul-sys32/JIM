@@ -315,30 +315,16 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
         androidx.compose.ui.viewinterop.AndroidView(
             modifier=Modifier.fillMaxWidth().height(210.dp),
             factory={ context ->
-                val assetLoader=androidx.webkit.WebViewAssetLoader.Builder()
-                    .addPathHandler("/assets/",androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)).build()
-                android.webkit.WebView(context).apply {
-                    tag=exercise.id
-                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null)
-                    settings.javaScriptEnabled=true
-                    settings.domStorageEnabled=false
-                    settings.allowFileAccess=false
-                    settings.allowContentAccess=false
-                    isVerticalScrollBarEnabled=false
-                    isHorizontalScrollBarEnabled=false
-                    overScrollMode=android.view.View.OVER_SCROLL_NEVER
-                    webViewClient=object:android.webkit.WebViewClient(){
-                        override fun shouldInterceptRequest(view:android.webkit.WebView,request:android.webkit.WebResourceRequest):android.webkit.WebResourceResponse? =
-                            assetLoader.shouldInterceptRequest(request.url)
-                    }
-                    loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=${exercise.id}")
+                android.widget.ImageView(context).apply {
+                    scaleType=android.widget.ImageView.ScaleType.FIT_CENTER
+                    contentDescription="Exercise animation: ${exercise.name}"
+                    loadExerciseAnimation(context,this,exercise.id)
                 }
             },
             update={ view ->
-                if(view.tag!=exercise.id){
-                    view.tag=exercise.id
-                    view.loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=${exercise.id}")
+                if(view.tag!=exercise.id) {
+                    view.contentDescription="Exercise animation: ${exercise.name}"
+                    loadExerciseAnimation(view.context,view,exercise.id)
                 }
             }
         )
@@ -346,6 +332,41 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
         Text(exercise.cues,color=Paper,fontSize=10.sp)
     }
 }
+private fun loadExerciseAnimation(
+    context: android.content.Context,
+    imageView: android.widget.ImageView,
+    exerciseId: String
+) {
+    imageView.tag = exerciseId
+    val webpPath = "viewer/media/$exerciseId.webp"
+    val pngPath = "viewer/media/$exerciseId.png"
+    try {
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            val source = android.graphics.ImageDecoder.createSource(context.assets, webpPath)
+            val drawable = android.graphics.ImageDecoder.decodeDrawable(source)
+            imageView.setImageDrawable(drawable)
+            if (drawable is android.graphics.drawable.AnimatedImageDrawable) {
+                drawable.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+                drawable.start()
+            }
+        } else {
+            context.assets.open(pngPath).use { stream ->
+                imageView.setImageBitmap(android.graphics.BitmapFactory.decodeStream(stream))
+            }
+        }
+    } catch (_: Exception) {
+        try {
+            context.assets.open(pngPath).use { stream ->
+                imageView.setImageBitmap(android.graphics.BitmapFactory.decodeStream(stream))
+            }
+        } catch (_: Exception) {
+            imageView.setImageDrawable(null)
+            imageView.contentDescription = "Exercise preview unavailable for $exerciseId"
+            imageView.setBackgroundColor(android.graphics.Color.rgb(28, 24, 42))
+        }
+    }
+}
+
 @Composable
 private fun Header(kicker:String,title:String){Column(verticalArrangement=Arrangement.spacedBy(5.dp)){Text(kicker,color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.7.sp);Text(title,color=Paper,fontSize=28.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-.7).sp)}}
 @Composable
