@@ -48,6 +48,9 @@ object TrainingData {
 
 class TrainingStore(context: Context) {
     private val prefs = context.getSharedPreferences("jim_training", Context.MODE_PRIVATE)
+    var theme: String
+        get() = prefs.getString("theme", "lime") ?: "lime"
+        set(v) = prefs.edit().putString("theme", v).apply()
     var mode: String
         get() = prefs.getString("mode", "GYM") ?: "GYM"
         set(v) = prefs.edit().putString("mode", v).apply()
