@@ -301,33 +301,54 @@ private fun ThemePickerScreen(selected:String,onSelect:(String)->Unit,modifier:M
     }
 }
 
+private data class MotionPose(val head:Offset,val shoulder:Offset,val hip:Offset,val elbow:Offset,val hand:Offset,val knee:Offset,val foot:Offset)
+private fun pose(a:MotionPose,b:MotionPose,t:Float)=MotionPose(
+ Offset(a.head.x+(b.head.x-a.head.x)*t,a.head.y+(b.head.y-a.head.y)*t),Offset(a.shoulder.x+(b.shoulder.x-a.shoulder.x)*t,a.shoulder.y+(b.shoulder.y-a.shoulder.y)*t),Offset(a.hip.x+(b.hip.x-a.hip.x)*t,a.hip.y+(b.hip.y-a.hip.y)*t),Offset(a.elbow.x+(b.elbow.x-a.elbow.x)*t,a.elbow.y+(b.elbow.y-a.elbow.y)*t),Offset(a.hand.x+(b.hand.x-a.hand.x)*t,a.hand.y+(b.hand.y-a.hand.y)*t),Offset(a.knee.x+(b.knee.x-a.knee.x)*t,a.knee.y+(b.knee.y-a.knee.y)*t),Offset(a.foot.x+(b.foot.x-a.foot.x)*t,a.foot.y+(b.foot.y-a.foot.y)*t))
 @Composable
 private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
- val transition=rememberInfiniteTransition(label="motion-preview")
- val phase by transition.animateFloat(initialValue=0f,targetValue=1f,animationSpec=infiniteRepeatable(animation=tween(1700),repeatMode=RepeatMode.Reverse),label="rep-phase")
- val isSquat=exercise.id in setOf("squat","bridge","rdl")
- val isPush=exercise.id in setOf("pushup","bench","ohp","incline_db")
- val isCurl=exercise.id in setOf("curl","triceps")
+ val transition=rememberInfiniteTransition(label="exercise-cycle")
+ val phase by transition.animateFloat(0f,1f,infiniteRepeatable(tween(2200),RepeatMode.Reverse),label="rep-phase")
  val accent=Lime
+ val standing=MotionPose(Offset(.39f,.13f),Offset(.42f,.31f),Offset(.46f,.55f),Offset(.56f,.39f),Offset(.61f,.54f),Offset(.48f,.76f),Offset(.58f,.91f))
+ val squat=MotionPose(Offset(.39f,.24f),Offset(.42f,.40f),Offset(.49f,.61f),Offset(.58f,.46f),Offset(.63f,.59f),Offset(.62f,.76f),Offset(.72f,.91f))
+ val push=MotionPose(Offset(.18f,.43f),Offset(.29f,.49f),Offset(.58f,.55f),Offset(.34f,.63f),Offset(.29f,.82f),Offset(.76f,.65f),Offset(.91f,.70f))
+ val pushLow=push.copy(head=Offset(.18f,.52f),shoulder=Offset(.29f,.58f),hip=Offset(.58f,.61f),elbow=Offset(.40f,.64f))
+ val curlLow=standing.copy(elbow=Offset(.55f,.40f),hand=Offset(.61f,.57f))
+ val curlHigh=standing.copy(elbow=Offset(.55f,.40f),hand=Offset(.54f,.27f))
+ val rowLow=standing.copy(shoulder=Offset(.40f,.32f),hip=Offset(.55f,.57f),elbow=Offset(.62f,.48f),hand=Offset(.67f,.62f),knee=Offset(.53f,.77f))
+ val rowHigh=rowLow.copy(elbow=Offset(.53f,.47f),hand=Offset(.49f,.57f))
+ val hinge=standing.copy(shoulder=Offset(.48f,.37f),hip=Offset(.55f,.57f),elbow=Offset(.61f,.46f),hand=Offset(.66f,.66f),knee=Offset(.49f,.77f))
+ val bridge=MotionPose(Offset(.18f,.65f),Offset(.30f,.69f),Offset(.58f,.77f),Offset(.34f,.78f),Offset(.29f,.85f),Offset(.70f,.77f),Offset(.88f,.91f))
+ val bridgeHigh=bridge.copy(hip=Offset(.58f,.59f),shoulder=Offset(.30f,.68f))
+ val pair:Pair<MotionPose,MotionPose> = when(exercise.id){
+ "squat","legpress" -> standing to squat
+ "pushup" -> push to pushLow
+ "curl" -> curlLow to curlHigh
+ "pullup","chinup" -> standing.copy(hand=Offset(.61f,.25f),elbow=Offset(.55f,.31f),knee=Offset(.49f,.75f)) to standing.copy(hand=Offset(.61f,.13f),elbow=Offset(.55f,.25f),knee=Offset(.49f,.75f))
+ "row","latpulldown","facepull" -> rowLow to rowHigh
+ "rdl" -> standing to hinge
+ "bridge" -> bridge to bridgeHigh
+ "ohp" -> standing.copy(hand=Offset(.61f,.52f)) to standing.copy(hand=Offset(.59f,.10f),elbow=Offset(.55f,.24f))
+ "lateral" -> standing.copy(hand=Offset(.61f,.54f)) to standing.copy(hand=Offset(.76f,.30f),elbow=Offset(.62f,.35f))
+ "triceps" -> standing.copy(hand=Offset(.57f,.12f),elbow=Offset(.54f,.25f)) to standing.copy(hand=Offset(.59f,.23f),elbow=Offset(.54f,.25f))
+ "calf" -> standing to standing.copy(foot=Offset(.58f,.85f),knee=Offset(.48f,.72f))
+ "plank" -> push to push.copy(hip=Offset(.58f,.58f))
+ "deadbug" -> bridge.copy(head=Offset(.18f,.68f),shoulder=Offset(.29f,.69f),hip=Offset(.57f,.72f),elbow=Offset(.22f,.59f),hand=Offset(.13f,.53f),knee=Offset(.68f,.61f),foot=Offset(.79f,.52f)) to bridge.copy(head=Offset(.18f,.68f),shoulder=Offset(.29f,.69f),hip=Offset(.57f,.72f),elbow=Offset(.22f,.59f),hand=Offset(.13f,.53f),knee=Offset(.72f,.78f),foot=Offset(.91f,.83f))
+ else -> standing to squat
+ }
+ val current=pose(pair.first,pair.second,phase)
  Column(modifier.clip(RoundedCornerShape(18.dp)).background(Panel2).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
-  Row(verticalAlignment=Alignment.CenterVertically){Text("LIVE MOVEMENT PREVIEW",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Spacer(Modifier.weight(1f));Text("2D FORM GUIDE",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)}
-  Canvas(Modifier.fillMaxWidth().height(142.dp)){
-   val cx=size.width*.5f;val floor=size.height*.88f
-   val rise=phase*size.height*(if(isSquat) 0.12f else 0.08f)
-   val head=Offset(cx-size.width*.12f,floor-size.height*.69f+rise*.15f)
-   val shoulder=Offset(cx-size.width*.12f,floor-size.height*.53f+rise*.3f)
-   val hip=Offset(cx-size.width*.08f,floor-size.height*.31f+if(isSquat)rise else rise*.2f)
-   val elbow=Offset(cx+size.width*.10f,shoulder.y+size.height*(if(isCurl) -0.04f else 0.09f)+(if(isCurl)phase else 0f)*size.height*.11f)
-   val hand=Offset(cx+size.width*.20f,shoulder.y+size.height*(if(isPush) 0.08f else 0.20f)+(if(isPush)phase else 0f)*size.height*.10f)
-   val knee=Offset(cx+size.width*.02f,floor-size.height*.16f+(if(isSquat)phase else 0f)*size.height*.10f)
-   val foot=Offset(cx+size.width*.16f,floor)
-   val bone=Color(0xFFB8C2B7)
-   drawLine(bone,head,shoulder,strokeWidth=5.dp.toPx());drawLine(accent,shoulder,hip,strokeWidth=7.dp.toPx())
-   drawLine(bone,shoulder,elbow,strokeWidth=5.dp.toPx());drawLine(bone,elbow,hand,strokeWidth=5.dp.toPx())
-   drawLine(bone,hip,knee,strokeWidth=6.dp.toPx());drawLine(bone,knee,foot,strokeWidth=6.dp.toPx())
-   drawCircle(accent,10.dp.toPx(),head);drawCircle(accent,5.dp.toPx(),shoulder);drawCircle(accent,5.dp.toPx(),hip);drawCircle(accent,5.dp.toPx(),knee)
-   drawLine(Color(0xFF65734E),Offset(size.width*.17f,floor+2.dp.toPx()),Offset(size.width*.83f,floor+2.dp.toPx()),strokeWidth=2.dp.toPx())
-   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(accent,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(accent,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(accent,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
+  Row(verticalAlignment=Alignment.CenterVertically){Text("MOVEMENT / "+exercise.name.uppercase(),color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp);Spacer(Modifier.weight(1f));Text("FORM CYCLE",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)}
+  Canvas(Modifier.fillMaxWidth().height(154.dp)){
+   fun p(o:Offset)=Offset(o.x*size.width,o.y*size.height)
+   val bone=Color(0xFFD1D9D0);val floor=size.height*.93f
+   drawLine(Color(0xFF65734E),Offset(size.width*.08f,floor),Offset(size.width*.94f,floor),2.dp.toPx())
+   val h=p(current.head);val s=p(current.shoulder);val hip=p(current.hip);val e=p(current.elbow);val hand=p(current.hand);val knee=p(current.knee);val foot=p(current.foot)
+   drawLine(bone,h,s,5.dp.toPx());drawLine(accent,s,hip,8.dp.toPx());drawLine(bone,s,e,6.dp.toPx());drawLine(bone,e,hand,6.dp.toPx());drawLine(bone,hip,knee,7.dp.toPx());drawLine(bone,knee,foot,7.dp.toPx())
+   drawCircle(accent,11.dp.toPx(),h);listOf(s,hip,e,knee).forEach{drawCircle(accent,5.dp.toPx(),it)}
+   if(exercise.id=="pullup"||exercise.id=="chinup") drawLine(bone,Offset(size.width*.25f,size.height*.07f),Offset(size.width*.72f,size.height*.07f),4.dp.toPx())
+   if(exercise.id=="bench"||exercise.id=="incline_db") drawLine(Color(0xFF89928C),Offset(size.width*.12f,size.height*.72f),Offset(size.width*.82f,size.height*.72f),5.dp.toPx())
+   if(exercise.id=="pushup"||exercise.id=="plank") drawCircle(accent,4.dp.toPx(),hand)
   }
   Text(exercise.cues,color=Paper,fontSize=10.sp)
  }
