@@ -306,60 +306,44 @@ private fun pose(a:MotionPose,b:MotionPose,t:Float)=MotionPose(
  Offset(a.head.x+(b.head.x-a.head.x)*t,a.head.y+(b.head.y-a.head.y)*t),Offset(a.shoulder.x+(b.shoulder.x-a.shoulder.x)*t,a.shoulder.y+(b.shoulder.y-a.shoulder.y)*t),Offset(a.hip.x+(b.hip.x-a.hip.x)*t,a.hip.y+(b.hip.y-a.hip.y)*t),Offset(a.elbow.x+(b.elbow.x-a.elbow.x)*t,a.elbow.y+(b.elbow.y-a.elbow.y)*t),Offset(a.hand.x+(b.hand.x-a.hand.x)*t,a.hand.y+(b.hand.y-a.hand.y)*t),Offset(a.knee.x+(b.knee.x-a.knee.x)*t,a.knee.y+(b.knee.y-a.knee.y)*t),Offset(a.foot.x+(b.foot.x-a.foot.x)*t,a.foot.y+(b.foot.y-a.foot.y)*t))
 @Composable
 private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
-    val hasVerified3dMotion = exercise.id == "pushup"
-    if (hasVerified3dMotion) {
-        Column(
-            modifier.clip(RoundedCornerShape(18.dp)).background(Panel2).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("3D MOVEMENT / PUSH-UP",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-                Spacer(Modifier.weight(1f))
-                Text("LOOPING DEMO",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)
-            }
-            androidx.compose.ui.viewinterop.AndroidView(
-                modifier = Modifier.fillMaxWidth().height(210.dp),
-                factory = { context ->
-                    val assetLoader = androidx.webkit.WebViewAssetLoader.Builder()
-                        .addPathHandler(
-                            "/assets/",
-                            androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
-                        )
-                        .build()
-                    android.webkit.WebView(context).apply {
-                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null)
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = false
-                        settings.allowFileAccess = false
-                        settings.allowContentAccess = false
-                        isVerticalScrollBarEnabled = false
-                        isHorizontalScrollBarEnabled = false
-                        overScrollMode = android.view.View.OVER_SCROLL_NEVER
-                        webViewClient = object : android.webkit.WebViewClient() {
-                            override fun shouldInterceptRequest(
-                                view: android.webkit.WebView,
-                                request: android.webkit.WebResourceRequest
-                            ): android.webkit.WebResourceResponse? =
-                                assetLoader.shouldInterceptRequest(request.url)
-                        }
-                        loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=push_up")
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Panel2).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("3D MOVEMENT / ${exercise.name.uppercase()}",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+            Spacer(Modifier.weight(1f))
+            Text("LOOPING DEMO",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)
+        }
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier=Modifier.fillMaxWidth().height(210.dp),
+            factory={ context ->
+                val assetLoader=androidx.webkit.WebViewAssetLoader.Builder()
+                    .addPathHandler("/assets/",androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)).build()
+                android.webkit.WebView(context).apply {
+                    tag=exercise.id
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null)
+                    settings.javaScriptEnabled=true
+                    settings.domStorageEnabled=false
+                    settings.allowFileAccess=false
+                    settings.allowContentAccess=false
+                    isVerticalScrollBarEnabled=false
+                    isHorizontalScrollBarEnabled=false
+                    overScrollMode=android.view.View.OVER_SCROLL_NEVER
+                    webViewClient=object:android.webkit.WebViewClient(){
+                        override fun shouldInterceptRequest(view:android.webkit.WebView,request:android.webkit.WebResourceRequest):android.webkit.WebResourceResponse? =
+                            assetLoader.shouldInterceptRequest(request.url)
                     }
+                    loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=${exercise.id}")
                 }
-            )
-            Text(exercise.cues,color=Paper,fontSize=10.sp)
-        }
-    } else {
-        Column(
-            modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel2).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(Icons.Rounded.ViewInAr,null,tint=Lime,modifier=Modifier.size(30.dp))
-            Text("EXERCISE-SPECIFIC 3D DEMO",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-            Text("A verified animation for this movement is not in the licensed asset library yet.",color=Paper,fontSize=11.sp)
-            Text("JIM won't substitute an unrelated movement or a misleading placeholder.",color=Muted,fontSize=10.sp)
-        }
+            },
+            update={ view ->
+                if(view.tag!=exercise.id){
+                    view.tag=exercise.id
+                    view.loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=${exercise.id}")
+                }
+            }
+        )
+        Text("Exercise animations by OpenReps • CC BY 4.0",color=Muted,fontSize=9.sp)
+        Text(exercise.cues,color=Paper,fontSize=10.sp)
     }
 }
 @Composable

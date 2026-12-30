@@ -1,42 +1,52 @@
 # JIM exercise demonstrations
 
-## Direction
+## Implementation
 
-Exercise demonstrations use locally bundled, rigged GLB animations rendered by Three.js inside an Android WebView. The viewer is part of the APK and does not fetch scripts, models, fonts, or animation data from the network. The existing Compose screens and theme system remain the product UI; the viewer is only the movement media surface.
+JIM bundles exercise-specific looping 3D-rendered animations from OpenReps. The previews are local WebP files (with PNG still-image alternatives), rendered in the existing Android WebView. They work offline after installation; no runtime API, account, or network request is needed. The native Compose screens and original app layout remain unchanged.
 
-A demo is shown only when the asset is mapped to the exact exercise and passes the upstream animation QA. No generic stick figure, guessed pose cycle, unrelated animation, or silently substituted movement is allowed.
+These are pre-rendered 3D animation loops, not orbitable GLB models. The source animation is matched by movement name, not by broad muscle category. JIM does not substitute unrelated movements or invent pose cycles.
 
-## Initial source and license audit
+## Source and license audit
 
-- OpenGym3D: https://github.com/AssiamahS/opengym3d
-- Pinned upstream revision: `ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae`
-- Its generated human uses the MakeHuman/MPFB2 base model, documented by the upstream asset library as CC0-1.0.
-- The push-up motion is sourced from the Mesh2Motion/Quaternius animation pack and documented as CC0-1.0.
-- The upstream build pipeline is MIT-licensed. JIM uses it as a build-time source; it is not copied into the Android runtime.
-- Upstream asset inventory: https://github.com/AssiamahS/opengym3d/blob/main/assets/ASSET_LIBRARY.json
-- Upstream CC0 notice: https://github.com/AssiamahS/opengym3d/tree/main/motions/cc0/mesh2motion
+- Source project: https://github.com/murillowelsi/openreps
+- Asset branch commit pinned by CI: `24607f40d33efed4be73fa675316bf91b129367c` (`gh-pages`)
+- Media license: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- License text: https://creativecommons.org/licenses/by/4.0/legalcode
+- Upstream media license: `LICENSE-MEDIA` in the pinned source revision.
+- Required visible attribution is shown in every JIM exercise preview: “Exercise animations by OpenReps”.
 
-The upstream asset library distinguishes redistributable assets from app-only assets. JIM must preserve that distinction. Mixamo and third-party demo-video captures are not bundled by this pipeline.
+## Verified catalogue mapping
 
-## Verified mapping
+All 19 current JIM exercises have a source animation. CI copies both the 480 px looping WebP and the 480 px still PNG from the pinned OpenReps `media/male/small` and `media/male/still` directories.
 
-| JIM exercise ID | 3D asset | Source motion | Distribution |
-|---|---|---|---|
-| `pushup` | `push_up.glb` | Mesh2Motion `Pushup` clip | CC0-1.0 |
+| JIM ID | JIM exercise | OpenReps source ID |
+|---|---|---|
+| `bench` | Barbell Bench Press | `barbell-bench-press` |
+| `pushup` | Push-up | `push-ups` |
+| `incline_db` | Incline Dumbbell Press | `incline-dumbbell-press` |
+| `pullup` | Pull-up | `pullups` |
+| `row` | One-arm Dumbbell Row | `one-arm-dumbbell-row` |
+| `latpulldown` | Lat Pulldown | `lat-pulldown` |
+| `ohp` | Overhead Press | `standing-military-press` |
+| `lateral` | Dumbbell Lateral Raise | `side-lateral-raise` |
+| `facepull` | Cable Face Pull | `face-pull` |
+| `curl` | Dumbbell Curl | `dumbbell-curl` |
+| `chinup` | Chin-up | `chin-up` |
+| `triceps` | Overhead Triceps Extension | `standing-dumbbell-triceps-extension` |
+| `squat` | Goblet Squat | `goblet-squat` |
+| `legpress` | Leg Press | `leg-press` |
+| `rdl` | Romanian Deadlift | `romanian-deadlift` |
+| `bridge` | Glute Bridge | `glute-bridge` |
+| `calf` | Standing Calf Raise | `standing-calf-raise` |
+| `plank` | Forearm Plank | `plank` |
+| `deadbug` | Dead Bug | `dead-bug` |
 
-Other catalog entries deliberately show a neutral "3D demo in progress" state until an exercise-specific, redistributable animation is available and verified. The absence of a demo is preferable to teaching incorrect form.
+## Build and runtime
 
-## Build
+The Android Actions workflow checks out the pinned OpenReps media revision, copies the 19 mapped WebP/PNG pairs into `app/src/main/assets/viewer/media/`, bundles the small offline viewer script, and builds the APK. A CI assertion fails if any of the 19 WebP or PNG files is missing.
 
-The Android Actions workflow checks out the pinned OpenGym3D revision, runs its Blender/MPFB2 build for the push-up spec, and places the generated GLB under `app/src/main/assets/viewer/exercises/`. It then bundles Three.js locally and builds the APK. The model is therefore available offline in the installed app.
+The WebView uses AndroidX WebViewAssetLoader and loads only app-bundled assets. When reduced motion is requested by the system, JIM displays the corresponding still PNG instead of the looping WebP.
 
-## Expansion gates
+## Adding exercises
 
-For each new exercise:
-1. Identify an exact movement clip or record a new demonstration with permission.
-2. Record source, author, license, commercial-use and redistribution status in the asset inventory.
-3. Retarget to the same anatomical human rig, preserving any required implement.
-4. Run joint, contact, loop and exercise-specific movement QA.
-5. Add the JIM exercise-ID mapping only after the GLB passes and the license permits APK redistribution.
-
-Do not map a motion by broad category alone (for example, a generic "pull" clip is not a row, pulldown and curl).
+When the JIM catalogue grows, add a mapping only after confirming that the source exercise depicts the same movement and that its media license permits APK redistribution. Update the CI mapping, this table, and the third-party notices together.

@@ -11,7 +11,7 @@ JIM is designed as a premium training product: deep charcoal surfaces, precise t
 - Muscle-specific and full-body routine planning.
 - Gym, home and calisthenics training modes with equipment-aware exercise selection.
 - Exercise library with target/secondary muscles, form cues, breathing, common mistakes and exercise-specific movement demonstrations.
-- Offline 3D demonstration viewer: the first verified, redistributable anatomical animation is the push-up. Unsupported movements are clearly marked rather than shown with misleading placeholder motion.
+- Offline exercise demonstrations: all 19 catalogue movements have individually matched looping 3D animations bundled in the APK, with still-image alternatives for reduced-motion settings. Animation assets are from OpenReps under CC BY 4.0.
 - Demo asset pipeline and licensing rules: [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Workout player with set/repetition/weight logging, rest timer and session history.
 - Progressive overload recommendations informed by actual performance and recovery.
@@ -23,7 +23,7 @@ JIM is designed as a premium training product: deep charcoal surfaces, precise t
 - Clear feature boundaries and unidirectional UI state.
 - Local persistence as the source of truth; no account or network required for core workouts.
 - Exercise content is data-driven.
-- Never represent a static picture or decorative animation as a biomechanically accurate exercise demonstration.
+- Exercise previews are visual references, not a substitute for coaching or individualized form assessment.
 - Recommendations must be explainable, conservative and editable by the athlete.
 
 ## Development
@@ -32,4 +32,4 @@ Open the project in Android Studio and run the `:app` configuration. The GitHub 
 
 ## Status
 
-The Android foundation and offline 3D viewer integration are in progress. The initial push-up GLB is generated from a pinned, license-audited OpenGym3D pipeline during CI. Exercise demonstrations are enabled individually only after their motion and redistribution rights are verified.
+The Android foundation includes offline exercise demonstrations for every current catalogue entry. CI downloads a pinned OpenReps media revision and bundles the 19 exact exercise matches into the APK.

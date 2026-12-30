@@ -11,40 +11,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out pinned OpenGym3D animation pipeline
+      - name: Check out pinned OpenReps animation assets
         uses: actions/checkout@v4
         with:
-          repository: AssiamahS/opengym3d
-          ref: ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae
-          path: opengym3d
+          repository: murillowelsi/openreps
+          ref: 24607f40d33efed4be73fa675316bf91b129367c
+          path: openreps-assets
 
-      - name: Cache Blender
-        id: blender-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/blender
-          key: jim-blender-4.5.11-linux-x64
-
-      - name: Install Blender
-        if: steps.blender-cache.outputs.cache-hit != 'true'
+      - name: Bundle exercise-specific offline animations
+        shell: bash
         run: |
-          curl -sL "https://download.blender.org/release/Blender4.5/blender-4.5.11-linux-x64.tar.xz" | tar xJ -C "$HOME"
-          mv "$HOME/blender-4.5.11-linux-x64" "$HOME/blender"
-
-      - name: Install Blender runtime libraries
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
-
-      - name: Generate the licensed anatomical push-up animation
-        env:
-          FITX_ECORCHE: "0"
-        run: |
-          mkdir -p app/src/main/assets/viewer/exercises
-          "$HOME/blender/blender" -b -noaudio --python-exit-code 1 \
-            -P opengym3d/pipeline/build_exercise.py -- \
-            opengym3d/exercises/push_up.json app/src/main/assets/viewer/exercises
-          test -s app/src/main/assets/viewer/exercises/push_up.glb
+          set -euo pipefail
+          source_dir="openreps-assets/media/male"
+          target_dir="app/src/main/assets/viewer/media"
+          mkdir -p "$target_dir"
+          while IFS='|' read -r jim_id source_id; do
+            cp "$source_dir/small/$source_id.webp" "$target_dir/$jim_id.webp"
+            cp "$source_dir/still/$source_id.png" "$target_dir/$jim_id.png"
+          done <<'MAPPINGS'
+          bench|barbell-bench-press
+          pushup|push-ups
+          incline_db|incline-dumbbell-press
+          pullup|pullups
+          row|one-arm-dumbbell-row
+          latpulldown|lat-pulldown
+          ohp|standing-military-press
+          lateral|side-lateral-raise
+          facepull|face-pull
+          curl|dumbbell-curl
+          chinup|chin-up
+          triceps|standing-dumbbell-triceps-extension
+          squat|goblet-squat
+          legpress|leg-press
+          rdl|romanian-deadlift
+          bridge|glute-bridge
+          calf|standing-calf-raise
+          plank|plank
+          deadbug|dead-bug
+          MAPPINGS
+          cp openreps-assets/LICENSE-MEDIA app/src/main/assets/viewer/OPENREPS-LICENSE-MEDIA.txt
+          test "$(find "$target_dir" -maxdepth 1 -name '*.webp' | wc -l)" -eq 19
+          test "$(find "$target_dir" -maxdepth 1 -name '*.png' | wc -l)" -eq 19
 
       - uses: actions/setup-node@v4
         with:

@@ -1,23 +1,24 @@
-# Third-party exercise demonstration assets
+# Third-party notices
 
-## Generated push-up GLB
+## OpenReps exercise animations and images
 
-JIM's initial push-up GLB is generated at build time from the OpenGym3D project:
+JIM includes 19 exercise-specific animation previews from the OpenReps project:
 
-- Project: https://github.com/AssiamahS/opengym3d
-- Pinned source revision: `ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae`
-- Pipeline source license: MIT (see the upstream `LICENSE`)
-- Human base mesh / rig: MakeHuman / MPFB2 generated character, CC0-1.0 as documented in the upstream `assets/ASSET_LIBRARY.json`
-- Motion: Mesh2Motion / Quaternius `Pushup` clip, CC0-1.0
-- Motion source notice: https://github.com/AssiamahS/opengym3d/tree/main/motions/cc0/mesh2motion
+- Project: https://github.com/murillowelsi/openreps
+- Source media revision: `24607f40d33efed4be73fa675316bf91b129367c` (`gh-pages` branch)
+- Media source paths: `media/male/small/*.webp` and `media/male/still/*.png`
+- License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- Full license: https://creativecommons.org/licenses/by/4.0/legalcode
+- Upstream license file: `LICENSE-MEDIA` at the pinned revision.
+- Attribution: “Exercise animations by OpenReps” (also displayed in the exercise preview in JIM).
 
-The GLB is generated from the upstream exercise spec during GitHub Actions. It is not checked into this repository. The upstream pipeline's generated asset inventory is authoritative for the source and license mapping.
+The animation files are redistributed in the APK under the same CC BY 4.0 terms. The mapping from JIM exercise IDs to OpenReps source IDs is documented in [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md).
 
-## Three.js
+## Viewer build tooling
 
-The offline viewer bundles Three.js 0.180.0 at build time. Three.js is MIT-licensed:
-https://github.com/mrdoob/three.js/blob/dev/LICENSE
+The offline viewer is bundled with esbuild 0.25.11. esbuild is MIT-licensed:
+https://github.com/evanw/esbuild/blob/master/LICENSE.md
 
-## Redistribution rule
+## License integrity
 
-Only assets whose human, motion and any props are all approved for redistribution may be added to the APK. App-only, Mixamo-restricted, disputed, or demo-video-derived assets are excluded unless separate permission is obtained. Keep the source and license record updated whenever a demo is added.
+The OpenReps code and media have separate licenses upstream. JIM redistributes only the media assets under the media-specific CC BY 4.0 license and does not relicense those assets.
