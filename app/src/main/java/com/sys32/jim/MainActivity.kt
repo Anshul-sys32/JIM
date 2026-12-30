@@ -4,8 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -177,7 +183,7 @@ private fun WeeklyLoad(logs:List<WorkoutLog>){
  val labels=listOf("S","M","T","W","T","F","S")
  val values=(6 downTo 0).map{offset->val start=java.util.Calendar.getInstance().apply{add(java.util.Calendar.DAY_OF_YEAR,-offset);set(java.util.Calendar.HOUR_OF_DAY,0);set(java.util.Calendar.MINUTE,0);set(java.util.Calendar.SECOND,0);set(java.util.Calendar.MILLISECOND,0)}.timeInMillis;logs.filter{it.date>=start&&it.date<start+86400000L}.sumOf{it.sets.size}.toFloat()}
  val max=values.maxOrNull()?.coerceAtLeast(1f)?:1f
- Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Bottom){values.forEachIndexed{index,value->Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.width(24.dp).height(78.dp).clip(CircleShape).background(Panel2),Alignment.BottomCenter){Box(Modifier.fillMaxWidth().fillMaxHeight(if(value==0f).04f else(value/max).coerceIn(.08f,1f)).clip(CircleShape).background(if(index==6)Lime else Color(0xFF65734E)))};Text(labels[(dow-7+index+70)%7],color=Muted,fontSize=10.sp)}}}
+ Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Bottom){values.forEachIndexed{index,value->Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.width(24.dp).height(78.dp).clip(CircleShape).background(Panel2),Alignment.BottomCenter){Box(Modifier.fillMaxWidth().fillMaxHeight(if(value==0f) 0.04f else (value/max).coerceIn(.08f,1f)).clip(CircleShape).background(if(index==6)Lime else Color(0xFF65734E)))};Text(labels[(dow-7+index+70)%7],color=Muted,fontSize=10.sp)}}}
 }
 @Composable
 private fun PlanScreen(mode:String,goal:String,level:String,days:Int,duration:Int,targets:Set<String>,plan:List<Exercise>,
@@ -305,12 +311,12 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
   Row(verticalAlignment=Alignment.CenterVertically){Text("LIVE MOVEMENT PREVIEW",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Spacer(Modifier.weight(1f));Text("2D FORM GUIDE",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)}
   Canvas(Modifier.fillMaxWidth().height(142.dp)){
    val cx=size.width*.5f;val floor=size.height*.88f
-   val rise=phase*size.height*(if(isSquat).12f else .08f)
+   val rise=phase*size.height*(if(isSquat) 0.12f else 0.08f)
    val head=Offset(cx-size.width*.12f,floor-size.height*.69f+rise*.15f)
    val shoulder=Offset(cx-size.width*.12f,floor-size.height*.53f+rise*.3f)
    val hip=Offset(cx-size.width*.08f,floor-size.height*.31f+if(isSquat)rise else rise*.2f)
-   val elbow=Offset(cx+size.width*.10f,shoulder.y+size.height*(if(isCurl)-.04f else .09f)+(if(isCurl)phase else 0f)*size.height*.11f)
-   val hand=Offset(cx+size.width*.20f,shoulder.y+size.height*(if(isPush).08f else .20f)+(if(isPush)phase else 0f)*size.height*.10f)
+   val elbow=Offset(cx+size.width*.10f,shoulder.y+size.height*(if(isCurl) -0.04f else 0.09f)+(if(isCurl)phase else 0f)*size.height*.11f)
+   val hand=Offset(cx+size.width*.20f,shoulder.y+size.height*(if(isPush) 0.08f else 0.20f)+(if(isPush)phase else 0f)*size.height*.10f)
    val knee=Offset(cx+size.width*.02f,floor-size.height*.16f+(if(isSquat)phase else 0f)*size.height*.10f)
    val foot=Offset(cx+size.width*.16f,floor)
    val bone=Color(0xFFB8C2B7)
