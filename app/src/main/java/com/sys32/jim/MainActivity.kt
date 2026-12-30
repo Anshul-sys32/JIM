@@ -321,12 +321,12 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
    val knee=Offset(cx+size.width*.02f,floor-size.height*.16f+(if(isSquat)phase else 0f)*size.height*.10f)
    val foot=Offset(cx+size.width*.16f,floor)
    val bone=Color(0xFFB8C2B7)
-   drawLine(bone,head,shoulder,strokeWidth=5.dp.toPx());drawLine(Lime,shoulder,hip,strokeWidth=7.dp.toPx())
+   drawLine(bone,head,shoulder,strokeWidth=5.dp.toPx());drawLine(accent,shoulder,hip,strokeWidth=7.dp.toPx())
    drawLine(bone,shoulder,elbow,strokeWidth=5.dp.toPx());drawLine(bone,elbow,hand,strokeWidth=5.dp.toPx())
    drawLine(bone,hip,knee,strokeWidth=6.dp.toPx());drawLine(bone,knee,foot,strokeWidth=6.dp.toPx())
-   drawCircle(Lime,10.dp.toPx(),head);drawCircle(Lime,5.dp.toPx(),shoulder);drawCircle(Lime,5.dp.toPx(),hip);drawCircle(Lime,5.dp.toPx(),knee)
+   drawCircle(accent,10.dp.toPx(),head);drawCircle(Lime,5.dp.toPx(),shoulder);drawCircle(Lime,5.dp.toPx(),hip);drawCircle(Lime,5.dp.toPx(),knee)
    drawLine(Color(0xFF65734E),Offset(size.width*.17f,floor+2.dp.toPx()),Offset(size.width*.83f,floor+2.dp.toPx()),strokeWidth=2.dp.toPx())
-   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(Lime,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(Lime,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(Lime,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
+   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(accent,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(Lime,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(Lime,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
   }
   Text(exercise.cues,color=Paper,fontSize=10.sp)
  }
