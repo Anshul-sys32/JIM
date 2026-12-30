@@ -320,19 +320,30 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxWidth().height(210.dp),
                 factory = { context ->
+                    val assetLoader = androidx.webkit.WebViewAssetLoader.Builder()
+                        .addPathHandler(
+                            "/assets/",
+                            androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
+                        )
+                        .build()
                     android.webkit.WebView(context).apply {
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
                         setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null)
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = false
-                        settings.allowFileAccess = true
-                        settings.allowContentAccess = true
-                        settings.allowFileAccessFromFileURLs = true
-                        settings.allowUniversalAccessFromFileURLs = false
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
                         isVerticalScrollBarEnabled = false
                         isHorizontalScrollBarEnabled = false
                         overScrollMode = android.view.View.OVER_SCROLL_NEVER
-                        loadUrl("file:///android_asset/viewer/index.html?exercise=push_up")
+                        webViewClient = object : android.webkit.WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: android.webkit.WebView,
+                                request: android.webkit.WebResourceRequest
+                            ): android.webkit.WebResourceResponse? =
+                                assetLoader.shouldInterceptRequest(request.url)
+                        }
+                        loadUrl("https://appassets.androidplatform.net/assets/viewer/index.html?exercise=push_up")
                     }
                 }
             )
