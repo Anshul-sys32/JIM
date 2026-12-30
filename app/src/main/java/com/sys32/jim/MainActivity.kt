@@ -144,8 +144,7 @@ private fun Dashboard(mode: String, onMode: (String) -> Unit, modifier: Modifier
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Lime).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("UPPER BODY", color = Ink.copy(alpha = .65f), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                    Text("Strength
-& control", color = Ink, fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+                    Text("Strength\\n& control", color = Ink, fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                     Text("6 exercises  •  ~50 min", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
                     Row(Modifier.clip(CircleShape).background(Ink).clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("START SESSION", color = Lime, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
