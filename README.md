@@ -10,7 +10,9 @@ JIM is designed as a premium training product: deep charcoal surfaces, precise t
 
 - Muscle-specific and full-body routine planning.
 - Gym, home and calisthenics training modes with equipment-aware exercise selection.
-- Exercise library with target/secondary muscles, form cues, breathing, common mistakes and movement demonstrations.
+- Exercise library with target/secondary muscles, form cues, breathing, common mistakes and exercise-specific movement demonstrations.
+- Offline 3D demonstration viewer: the first verified, redistributable anatomical animation is the push-up. Unsupported movements are clearly marked rather than shown with misleading placeholder motion.
+- Demo asset pipeline and licensing rules: [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Workout player with set/repetition/weight logging, rest timer and session history.
 - Progressive overload recommendations informed by actual performance and recovery.
 - Offline-first storage and analytics.
@@ -30,4 +32,4 @@ Open the project in Android Studio and run the `:app` configuration. The GitHub 
 
 ## Status
 
-Initial Android foundation is being established. Features will be marked complete only when implemented and verified, not merely designed.
+The Android foundation and offline 3D viewer integration are in progress. The initial push-up GLB is generated from a pinned, license-audited OpenGym3D pipeline during CI. Exercise demonstrations are enabled individually only after their motion and redistribution rights are verified.
