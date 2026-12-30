@@ -106,14 +106,14 @@ private fun JimApp(store: TrainingStore) {
     MaterialTheme(colorScheme = if (palette.darkContent) darkColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Ink,onBackground=Paper,onSurface=Paper,secondary=Lime) else lightColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Color.White,onBackground=Paper,onSurface=Paper,secondary=Lime)) {
         Scaffold(containerColor=Ink, bottomBar={
             NavigationBar(containerColor=Panel) {
-                listOf(Triple("Today",Icons.Rounded.GridView,"Today"),Triple("Plan",Icons.Rounded.CalendarMonth,"Plan"),Triple("Explore",Icons.Rounded.Explore,"Explore"),Triple("Progress",Icons.Rounded.Insights,"Progress"),Triple("Themes",Icons.Rounded.Palette,"Themes")).forEach { (label,icon,route) ->
+                listOf(Triple("Today",Icons.Rounded.GridView,"Today"),Triple("Plan",Icons.Rounded.CalendarMonth,"Plan"),Triple("Explore",Icons.Rounded.Explore,"Explore"),Triple("Progress",Icons.Rounded.Insights,"Progress")).forEach { (label,icon,route) ->
                     NavigationBarItem(selected=tab==route,onClick={ if (!active) tab=route },icon={Icon(icon,null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Lime,selectedTextColor=Lime,indicatorColor=Panel2,unselectedIconColor=Muted,unselectedTextColor=Muted))
                 }
             }
         }) { padding ->
             AnimatedContent(if(active) "Workout" else tab, label="pages") { page ->
                 when(page) {
-                    "Today" -> Dashboard(mode, plan, logs, onStart={ if(plan.isEmpty()) { val generated=TrainingData.plan(mode,goal,level,emptySet(),5); startWorkout(generated,"Quick session") } else startWorkout(plan,"Today's plan") }, onMode={ mode=it; store.mode=it }, modifier=Modifier.padding(padding))
+                    "Today" -> Dashboard(mode, plan, logs, onStart={ if(plan.isEmpty()) { val generated=TrainingData.plan(mode,goal,level,emptySet(),5); startWorkout(generated,"Quick session") } else startWorkout(plan,"Today's plan") }, onMode={ mode=it; store.mode=it }, onThemes={tab="Themes"}, modifier=Modifier.padding(padding))
                     "Plan" -> PlanScreen(mode,goal,level,days,duration,targets,plan,
                         {mode=it;store.mode=it},{goal=it;store.goal=it},{level=it;store.level=it},{days=it;store.days=it},{duration=it;store.duration=it},
                         {m->targets=if(m in targets) targets-m else targets+m},
@@ -149,43 +149,36 @@ private fun JimApp(store: TrainingStore) {
 
 
 @Composable
-private fun Dashboard(mode:String, plan:List<Exercise>, logs:List<WorkoutLog>, onStart:()->Unit, onMode:(String)->Unit, modifier:Modifier=Modifier) {
-    LazyColumn(modifier.fillMaxSize().background(Ink),contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(19.dp)) {
-        item { Column { Text("JIM / TRAINING SYSTEM",color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Build with intent.",color=Paper,fontSize=29.sp,fontWeight=FontWeight.ExtraBold);Text("Your training, made measurable.",color=Muted,fontSize=12.sp) } }
-        item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Panel).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
-                Text("TRAINING ENVIRONMENT",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
-                Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) { listOf("GYM","HOME","CALISTHENICS").forEach { ChoiceChip(it,mode==it){onMode(it)} } }
-                Text("Your plan adapts to available equipment.",color=Muted,fontSize=11.sp)
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Lime).padding(20.dp),verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("YOUR NEXT SESSION",color=Ink.copy(alpha=.65f),fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
-                    Text(if(plan.isEmpty()) "Build your first plan" else "Ready when you are.",color=Ink,fontSize=23.sp,fontWeight=FontWeight.Black)
-                    Text(if(plan.isEmpty()) "Create a routine in Plan" else "${plan.size} exercises • ${plan.sumOf{it.sets}} working sets",color=Ink.copy(alpha=.7f),fontSize=11.sp)
-                    Button(onClick=onStart,colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Lime),shape=CircleShape){Text("START WORKOUT",fontWeight=FontWeight.Black,fontSize=10.sp);Icon(Icons.Rounded.ArrowForward,null)}
-                }
-                Icon(Icons.Rounded.FitnessCenter,null,tint=Ink,modifier=Modifier.size(54.dp))
-            }
-        }
-        item { Text("TRAINING MUSCLES",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold) }
-        item {
-            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                TrainingData.muscles.chunked(2).forEach { row -> Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) { row.forEach { muscle ->
-                    val volume=logs.take(7).flatMap{it.sets}.filter{it.exerciseName in TrainingData.catalog.filter{e->e.muscle==muscle}.map{e->e.name}}.sumOf{it.reps*it.weight}
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(Panel).padding(13.dp)) { Text(muscle.uppercase(),color=Paper,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(if(volume>0) "${volume.toInt()} kg-reps" else "No logs yet",color=Lime,fontSize=11.sp) }
-                } } }
-            }
-        }
-        item { Text("RECENT ACTIVITY",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold) }
-        if(logs.isEmpty()) item { EmptyCard("Your training history will appear here after your first workout.") }
-        else items(logs.take(3)) { log -> LogCard(log) }
-        item { Text("JIM / CONSISTENCY OVER INTENSITY",color=Muted,fontSize=9.sp,letterSpacing=1.5.sp) }
-    }
+private fun Dashboard(mode:String,plan:List<Exercise>,logs:List<WorkoutLog>,onStart:()->Unit,onMode:(String)->Unit,onThemes:()->Unit,modifier:Modifier=Modifier){
+ val dateLabel=SimpleDateFormat("EEEE • dd MMM",Locale.getDefault()).format(Date())
+ val weekly=logs.filter{System.currentTimeMillis()-it.date<7L*24*60*60*1000}
+ val totalSets=weekly.sumOf{it.sets.size}
+ val groups=listOf("CHEST","BACK","SHOULDERS","ARMS","LEGS","CORE")
+ val groupMuscles=mapOf("CHEST" to setOf("Chest"),"BACK" to setOf("Back"),"SHOULDERS" to setOf("Shoulders"),"ARMS" to setOf("Biceps","Triceps","Forearms"),"LEGS" to setOf("Quads","Hamstrings","Glutes","Calves"),"CORE" to setOf("Core"))
+ val counts=groups.associateWith{g->weekly.flatMap{it.sets}.count{set->TrainingData.catalog.firstOrNull{it.id==set.exerciseId}?.muscle in groupMuscles[g].orEmpty()}}
+ LazyColumn(modifier.fillMaxSize().background(Ink),contentPadding=PaddingValues(start=22.dp,end=22.dp,top=18.dp,bottom=28.dp),verticalArrangement=Arrangement.spacedBy(22.dp)){
+ item{Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("JIM / TRAINING SYSTEM",color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Build with intent.",color=Paper,fontSize=29.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1).sp)};Box(Modifier.size(42.dp).clip(CircleShape).background(Panel2).clickable(onClick=onThemes),Alignment.Center){Icon(Icons.Rounded.Person,null,tint=Lime)}}}
+ item{Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Panel).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("YOUR TRAINING MODE",color=Muted,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp);Spacer(Modifier.weight(1f));Icon(Icons.Rounded.Tune,null,tint=Muted,modifier=Modifier.size(18.dp))};Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("GYM","HOME","CALISTHENICS").forEach{option->val selected=mode==option;Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if(selected)Lime else Panel2).clickable{onMode(option)}.padding(vertical=12.dp),contentAlignment=Alignment.Center){Text(option,color=if(selected)Ink else Muted,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp)}}};Text("Training that adapts to your space, equipment and goals.",color=Muted,fontSize=12.sp)}}
+ item{Row(verticalAlignment=Alignment.Bottom){Column(Modifier.weight(1f)){Text(dateLabel.uppercase(),color=Muted,fontSize=10.sp,letterSpacing=1.5.sp);Text("Today focus",color=Paper,fontSize=24.sp,fontWeight=FontWeight.Bold)};Text(if(plan.isEmpty())"00 / 00" else "01 / ${plan.size}",color=Lime,fontSize=12.sp,fontWeight=FontWeight.Bold)}}
+ item{Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Lime).padding(20.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(plan.isEmpty())"YOUR NEXT STEP" else plan.first().muscle.uppercase(),color=Ink.copy(alpha=.65f),fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp);Text(if(plan.isEmpty())"Start with a plan." else "Strength\n& control",color=Ink,fontSize=28.sp,lineHeight=30.sp,fontWeight=FontWeight.Black,letterSpacing=(-1).sp);Text(if(plan.isEmpty())"Choose your focus and build a routine" else "${plan.size} exercises • ~${(plan.size*8).coerceAtLeast(20)} min",color=Ink.copy(alpha=.7f),fontSize=11.sp);Row(Modifier.clip(CircleShape).background(Ink).clickable(onClick=onStart).padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){Text("START SESSION",color=Lime,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp);Spacer(Modifier.width(8.dp));Icon(Icons.Rounded.ArrowForward,null,tint=Lime,modifier=Modifier.size(14.dp))}};Box(Modifier.size(104.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFACD653)),Alignment.Center){Icon(Icons.Rounded.FitnessCenter,null,tint=Ink,modifier=Modifier.size(58.dp))}}}
+ item{Row(verticalAlignment=Alignment.CenterVertically){Text("MUSCLE MAP",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text("LAST 7 DAYS",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)}}
+ item{Column(verticalArrangement=Arrangement.spacedBy(9.dp)){groups.chunked(2).forEach{row->Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){row.forEach{name->val count=counts[name]?:0;Column(Modifier.weight(1f).clip(RoundedCornerShape(17.dp)).background(Panel).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text(name,color=Paper,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.8.sp);Spacer(Modifier.weight(1f));Text("$count sets",color=Lime,fontSize=10.sp,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={(count/12f).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),color=Lime,trackColor=Panel2)}}}}}}
+ item{Row(verticalAlignment=Alignment.CenterVertically){Text("WEEKLY LOAD",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text("$totalSets SETS LOGGED",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Bold)}}
+ item{WeeklyLoad(logs)}
+ item{Text("RECENT ACTIVITY",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold)}
+ if(logs.isEmpty())item{EmptyCard("Your training history will appear here after your first workout.")}else items(logs.take(2)){LogCard(it)}
+ item{Text("JIM / CONSISTENCY OVER INTENSITY",color=Muted,fontSize=9.sp,letterSpacing=1.5.sp)}
+ }
 }
 
+@Composable
+private fun WeeklyLoad(logs:List<WorkoutLog>){
+ val dow=java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+ val labels=listOf("S","M","T","W","T","F","S")
+ val values=(6 downTo 0).map{offset->val start=java.util.Calendar.getInstance().apply{add(java.util.Calendar.DAY_OF_YEAR,-offset);set(java.util.Calendar.HOUR_OF_DAY,0);set(java.util.Calendar.MINUTE,0);set(java.util.Calendar.SECOND,0);set(java.util.Calendar.MILLISECOND,0)}.timeInMillis;logs.filter{it.date>=start&&it.date<start+86400000L}.sumOf{it.sets.size}.toFloat()}
+ val max=values.maxOrNull()?.coerceAtLeast(1f)?:1f
+ Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Bottom){values.forEachIndexed{index,value->Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.width(24.dp).height(78.dp).clip(CircleShape).background(Panel2),Alignment.BottomCenter){Box(Modifier.fillMaxWidth().fillMaxHeight(if(value==0f).04f else(value/max).coerceIn(.08f,1f)).clip(CircleShape).background(if(index==6)Lime else Color(0xFF65734E)))};Text(labels[(dow-7+index+70)%7],color=Muted,fontSize=10.sp)}}}
+}
 @Composable
 private fun PlanScreen(mode:String,goal:String,level:String,days:Int,duration:Int,targets:Set<String>,plan:List<Exercise>,
  onMode:(String)->Unit,onGoal:(String)->Unit,onLevel:(String)->Unit,onDays:(Int)->Unit,onDuration:(Int)->Unit,onTarget:(String)->Unit,onGenerate:()->Unit,onStart:()->Unit,modifier:Modifier=Modifier) {
