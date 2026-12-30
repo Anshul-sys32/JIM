@@ -308,6 +308,7 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
  val isSquat=exercise.id in setOf("squat","bridge","rdl")
  val isPush=exercise.id in setOf("pushup","bench","ohp","incline_db")
  val isCurl=exercise.id in setOf("curl","triceps")
+ val accent=Lime
  Column(modifier.clip(RoundedCornerShape(18.dp)).background(Panel2).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){Text("LIVE MOVEMENT PREVIEW",color=Lime,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Spacer(Modifier.weight(1f));Text("2D FORM GUIDE",color=Muted,fontSize=8.sp,fontWeight=FontWeight.Bold)}
   Canvas(Modifier.fillMaxWidth().height(142.dp)){
@@ -324,9 +325,9 @@ private fun MotionPreview(exercise:Exercise,modifier:Modifier=Modifier){
    drawLine(bone,head,shoulder,strokeWidth=5.dp.toPx());drawLine(accent,shoulder,hip,strokeWidth=7.dp.toPx())
    drawLine(bone,shoulder,elbow,strokeWidth=5.dp.toPx());drawLine(bone,elbow,hand,strokeWidth=5.dp.toPx())
    drawLine(bone,hip,knee,strokeWidth=6.dp.toPx());drawLine(bone,knee,foot,strokeWidth=6.dp.toPx())
-   drawCircle(accent,10.dp.toPx(),head);drawCircle(Lime,5.dp.toPx(),shoulder);drawCircle(Lime,5.dp.toPx(),hip);drawCircle(Lime,5.dp.toPx(),knee)
+   drawCircle(accent,10.dp.toPx(),head);drawCircle(accent,5.dp.toPx(),shoulder);drawCircle(accent,5.dp.toPx(),hip);drawCircle(accent,5.dp.toPx(),knee)
    drawLine(Color(0xFF65734E),Offset(size.width*.17f,floor+2.dp.toPx()),Offset(size.width*.83f,floor+2.dp.toPx()),strokeWidth=2.dp.toPx())
-   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(accent,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(Lime,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(Lime,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
+   if(isPush||isCurl){val y=floor-size.height*.73f+rise*.2f;drawLine(accent,Offset(cx-size.width*.23f,y),Offset(cx+size.width*.23f,y),strokeWidth=4.dp.toPx());drawCircle(accent,5.dp.toPx(),Offset(cx-size.width*.23f,y));drawCircle(accent,5.dp.toPx(),Offset(cx+size.width*.23f,y))}
   }
   Text(exercise.cues,color=Paper,fontSize=10.sp)
  }
