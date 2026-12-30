@@ -29,12 +29,24 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Ink = Color(0xFF090B0A)
-private val Panel = Color(0xFF141816)
-private val Panel2 = Color(0xFF1C221F)
-private val Lime = Color(0xFFC6F36B)
-private val Muted = Color(0xFF89928C)
-private val Paper = Color(0xFFF0F3ED)
+private data class JimPalette(val id:String,val name:String,val mood:String,val background:Color,val surface:Color,val surfaceAlt:Color,val accent:Color,val text:Color,val muted:Color,val darkContent:Boolean=true)
+private val JimPalettes = listOf(
+    JimPalette("lime","Electric Lime","Focused • energetic",Color(0xFF090B0A),Color(0xFF141816),Color(0xFF1C221F),Color(0xFFC6F36B),Color(0xFFF0F3ED),Color(0xFF89928C)),
+    JimPalette("ocean","Deep Ocean","Calm • disciplined",Color(0xFF07111C),Color(0xFF101F30),Color(0xFF192D42),Color(0xFF63D6E8),Color(0xFFEAF5FA),Color(0xFF8CA7B7)),
+    JimPalette("violet","Pulse Violet","Creative • bold",Color(0xFF100D1B),Color(0xFF1C1730),Color(0xFF29213F),Color(0xFFB9A0FF),Color(0xFFF2EDFF),Color(0xFFA69BBF)),
+    JimPalette("ember","Warm Ember","Driven • intense",Color(0xFF17100E),Color(0xFF251916),Color(0xFF35221D),Color(0xFFFFA477),Color(0xFFFFF1E9),Color(0xFFBBA096)),
+    JimPalette("forest","Evergreen","Grounded • balanced",Color(0xFF09130F),Color(0xFF14231B),Color(0xFF1D3025),Color(0xFF9BDD9A),Color(0xFFECF5EB),Color(0xFF91A997)),
+    JimPalette("rose","Rose Quartz","Warm • uplifting",Color(0xFF190F16),Color(0xFF281923),Color(0xFF392331),Color(0xFFFFA8C8),Color(0xFFFFF0F5),Color(0xFFB99AA8)),
+    JimPalette("mist","Arctic Mist","Clear • refreshing",Color(0xFFF0F4F7),Color(0xFFFFFFFF),Color(0xFFE3EBF0),Color(0xFF167E91),Color(0xFF15232B),Color(0xFF647984),false),
+    JimPalette("sand","Soft Sand","Quiet • warm",Color(0xFFF5F0E7),Color(0xFFFFFCF5),Color(0xFFECE3D5),Color(0xFF967044),Color(0xFF2B241C),Color(0xFF817566),false)
+)
+private val LocalJimPalette = androidx.compose.runtime.staticCompositionLocalOf { JimPalettes.first() }
+private val Ink: Color @Composable get() = LocalJimPalette.current.background
+private val Panel: Color @Composable get() = LocalJimPalette.current.surface
+private val Panel2: Color @Composable get() = LocalJimPalette.current.surfaceAlt
+private val Lime: Color @Composable get() = LocalJimPalette.current.accent
+private val Muted: Color @Composable get() = LocalJimPalette.current.muted
+private val Paper: Color @Composable get() = LocalJimPalette.current.text
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
