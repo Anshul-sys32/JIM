@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun JimApp(store: TrainingStore) {
-    var tab by remember { mutableStateOf("Today") }
+    var tab by remember { mutableStateOf("Today") }\n    var paletteId by remember { mutableStateOf(store.theme) }\n    val palette = JimPalettes.firstOrNull { it.id == paletteId } ?: JimPalettes.first()
     var mode by remember { mutableStateOf(store.mode) }
     var goal by remember { mutableStateOf(store.goal) }
     var level by remember { mutableStateOf(store.level) }
@@ -88,10 +88,10 @@ private fun JimApp(store: TrainingStore) {
         active = false; restEnabled = false; rest = 0; tab = "Progress"
     }
 
-    MaterialTheme(colorScheme = darkColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Ink,onBackground=Paper,onSurface=Paper,secondary=Lime)) {
+    CompositionLocalProvider(LocalJimPalette provides palette) {\n    MaterialTheme(colorScheme = if (palette.darkContent) darkColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Ink,onBackground=Paper,onSurface=Paper,secondary=Lime) else lightColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Color.White,onBackground=Paper,onSurface=Paper,secondary=Lime)) {
         Scaffold(containerColor=Ink, bottomBar={
             NavigationBar(containerColor=Color(0xFF101411)) {
-                listOf(Triple("Today",Icons.Rounded.GridView,"Today"),Triple("Plan",Icons.Rounded.CalendarMonth,"Plan"),Triple("Explore",Icons.Rounded.Explore,"Explore"),Triple("Progress",Icons.Rounded.Insights,"Progress")).forEach { (label,icon,route) ->
+                listOf(Triple("Today",Icons.Rounded.GridView,"Today"),Triple("Plan",Icons.Rounded.CalendarMonth,"Plan"),Triple("Explore",Icons.Rounded.Explore,"Explore"),Triple("Progress",Icons.Rounded.Insights,"Progress"),Triple("Themes",Icons.Rounded.Palette,"Themes")).forEach { (label,icon,route) ->
                     NavigationBarItem(selected=tab==route,onClick={ if (!active) tab=route },icon={Icon(icon,null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Lime,selectedTextColor=Lime,indicatorColor=Panel2,unselectedIconColor=Muted,unselectedTextColor=Muted))
                 }
             }
@@ -105,7 +105,7 @@ private fun JimApp(store: TrainingStore) {
                         { val generated=TrainingData.plan(mode,goal,level,targets,if(duration<=30)4 else if(duration<=50)6 else 8); plan=generated;store.savePlan(generated.map{it.id}) },
                         {startWorkout(plan,"Custom training plan")}, Modifier.padding(padding))
                     "Explore" -> ExploreScreen(search,{search=it}, {selectedExercise=it}, Modifier.padding(padding))
-                    "Progress" -> ProgressScreen(logs,Modifier.padding(padding))
+                    "Progress" -> ProgressScreen(logs,Modifier.padding(padding))\n                    "Themes" -> ThemePickerScreen(paletteId, { paletteId=it; store.theme=it }, Modifier.padding(padding))
                     else -> WorkoutScreen(plan,currentExercise,{currentExercise=it},sets,repsInput,{repsInput=it},weightInput,{weightInput=it},
                         { val ex=plan.getOrNull(currentExercise) ?: return@WorkoutScreen
                           val next=sets+LoggedSet(ex.id,ex.name,(sets.count{it.exerciseId==ex.id}+1),repsInput.toIntOrNull()?.coerceAtLeast(0)?:0,weightInput.toDoubleOrNull()?.coerceAtLeast(0.0)?:0.0)
