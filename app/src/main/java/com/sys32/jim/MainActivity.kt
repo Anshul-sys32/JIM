@@ -105,7 +105,7 @@ private fun JimApp(store: TrainingStore) {
     CompositionLocalProvider(LocalJimPalette provides palette) {
     MaterialTheme(colorScheme = if (palette.darkContent) darkColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Ink,onBackground=Paper,onSurface=Paper,secondary=Lime) else lightColorScheme(background=Ink,surface=Panel,primary=Lime,onPrimary=Color.White,onBackground=Paper,onSurface=Paper,secondary=Lime)) {
         Scaffold(containerColor=Ink, bottomBar={
-            NavigationBar(containerColor=Color(0xFF101411)) {
+            NavigationBar(containerColor=Panel) {
                 listOf(Triple("Today",Icons.Rounded.GridView,"Today"),Triple("Plan",Icons.Rounded.CalendarMonth,"Plan"),Triple("Explore",Icons.Rounded.Explore,"Explore"),Triple("Progress",Icons.Rounded.Insights,"Progress"),Triple("Themes",Icons.Rounded.Palette,"Themes")).forEach { (label,icon,route) ->
                     NavigationBarItem(selected=tab==route,onClick={ if (!active) tab=route },icon={Icon(icon,null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Lime,selectedTextColor=Lime,indicatorColor=Panel2,unselectedIconColor=Muted,unselectedTextColor=Muted))
                 }
@@ -270,6 +270,31 @@ private fun ProgressScreen(logs:List<WorkoutLog>,modifier:Modifier=Modifier) {
         if(logs.isEmpty()) item { EmptyCard("No workouts logged yet. Start a session and log your first set to see real progress here.") }
         items(logs){LogCard(it)}
         item { Text("Volume = logged reps × logged load. Bodyweight sets at 0 kg are tracked as sets/reps, not load volume. This is training history, not a medical recovery score.",color=Muted,fontSize=11.sp) }
+    }
+}
+
+@Composable
+private fun ThemePickerScreen(selected:String,onSelect:(String)->Unit,modifier:Modifier=Modifier) {
+    LazyColumn(modifier.fillMaxSize().background(Ink),contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item { Header("PERSONALISE YOUR SPACE","Find your focus.") }
+        item { Text("Choose a palette that makes you want to show up. Your choice is saved automatically.",color=Muted,fontSize=12.sp) }
+        items(JimPalettes) { palette ->
+            val active = palette.id == selected
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).clickable { onSelect(palette.id) }.padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text(palette.name,color=Paper,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                    Text(palette.mood,color=Muted,fontSize=10.sp)
+                    Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        listOf(palette.background,palette.surface,palette.surfaceAlt,palette.accent,palette.text).forEach { swatch ->
+                            Box(Modifier.size(width=34.dp,height=22.dp).clip(RoundedCornerShape(6.dp)).background(swatch))
+                        }
+                    }
+                }
+                if(active) Icon(Icons.Rounded.CheckCircle,null,tint=Lime,modifier=Modifier.size(24.dp))
+                else Text("PREVIEW",color=Muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
+            }
+        }
+        item { Text("Light palettes use softer surfaces and darker text for readability. Workout data and routines stay unchanged when you switch themes.",color=Muted,fontSize=11.sp) }
     }
 }
 
