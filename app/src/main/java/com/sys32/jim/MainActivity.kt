@@ -44,6 +44,7 @@ private fun JimApp(store: TrainingStore, styleSystemBars: (Boolean) -> Unit) {
     var logs by remember { mutableStateOf(store.loadLogs()) }
     var session by remember { mutableStateOf(store.loadSession()) }
     var detail by remember { mutableStateOf<Exercise?>(null) }
+    var bodyOpen by rememberSaveable { mutableStateOf(false) }
     val palette = JimPalettes.firstOrNull { it.id == paletteId } ?: JimPalettes.first()
 
     LaunchedEffect(palette.dark) { styleSystemBars(palette.dark) }
@@ -75,11 +76,13 @@ private fun JimApp(store: TrainingStore, styleSystemBars: (Boolean) -> Unit) {
 
     BackHandler(enabled = session == null && tab != Tab.Today) { tab = Tab.Today }
 
+    BackHandler(enabled = session == null && bodyOpen) { bodyOpen = false }
+
     JimTheme(palette) {
         Scaffold(
             bottomBar = {
                 // Hidden during a workout so the session has the whole screen.
-                if (session == null) {
+                if (session == null && !bodyOpen) {
                     NavigationBar {
                         Tab.entries.forEach { item ->
                             NavigationBarItem(
@@ -106,6 +109,8 @@ private fun JimApp(store: TrainingStore, styleSystemBars: (Boolean) -> Unit) {
             val current = session
             if (current != null) {
                 WorkoutScreen(current, logs, ::updateSession, ::finish, modifier)
+            } else if (bodyOpen) {
+                BodyScreen(onClose = { bodyOpen = false }, onExercise = { detail = it }, modifier = modifier)
             } else {
                 when (tab) {
                     Tab.Today -> TodayScreen(
@@ -113,6 +118,7 @@ private fun JimApp(store: TrainingStore, styleSystemBars: (Boolean) -> Unit) {
                         onPalette = { paletteId = it; store.theme = it },
                         onPlan = ::updatePlan,
                         onSelect = { detail = it },
+                        onBody = { bodyOpen = true },
                         onStart = { updateSession(Session(plan, System.currentTimeMillis())) },
                         modifier = modifier,
                     )
