@@ -1,5 +1,6 @@
 package com.sys32.jim
 
+import java.io.File
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,5 +46,17 @@ class PlannerTest {
 
     @Test fun startsAtBottomOfRangeWithoutHistory() {
         assertEquals(Planner.Target(8, 0.0), Planner.suggest(exercise("bench"), emptyList()))
+    }
+
+    @Test fun everyExerciseHasExactlyOneAnimation() {
+        val mapped = File("exercise-media.txt").readLines().map { it.substringBefore('|') }
+        assertEquals(TrainingData.catalog.map { it.id }.sorted(), mapped.sorted())
+    }
+
+    @Test fun beginnersGetNoAdvancedMovements() {
+        repeat(50) { seed ->
+            val plan = Planner.plan("CALISTHENICS", "Strength", "Beginner", emptySet(), 60, Random(seed))
+            assertTrue(plan.none { it.advanced })
+        }
     }
 }

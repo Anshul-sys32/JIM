@@ -19,32 +19,12 @@ jobs:
           target_dir="app/src/main/assets/media"
           mkdir -p "$target_dir"
           while IFS='|' read -r jim_id source_id; do
-            curl -fsSL "$base/media/male/small/$source_id.webp" -o "$target_dir/$jim_id.webp"
-            curl -fsSL "$base/media/male/still/$source_id.png" -o "$target_dir/$jim_id.png"
-          done <<'MAPPINGS'
-          bench|barbell-bench-press
-          pushup|push-ups
-          incline_db|incline-dumbbell-press
-          pullup|pullups
-          row|one-arm-dumbbell-row
-          latpulldown|lat-pulldown
-          ohp|standing-military-press
-          lateral|side-lateral-raise
-          facepull|face-pull
-          curl|dumbbell-curl
-          chinup|chin-up
-          triceps|standing-dumbbell-triceps-extension
-          squat|goblet-squat
-          legpress|leg-press
-          rdl|romanian-deadlift
-          bridge|glute-bridge
-          calf|standing-calf-raise
-          plank|plank
-          deadbug|dead-bug
-          MAPPINGS
+            curl -fsSL --retry 3 "$base/media/male/small/$source_id.webp" -o "$target_dir/$jim_id.webp"
+            curl -fsSL --retry 3 "$base/media/male/still/$source_id.png" -o "$target_dir/$jim_id.png"
+          done < app/exercise-media.txt
           curl -fsSL "$base/LICENSE-MEDIA" -o app/src/main/assets/OPENREPS-LICENSE-MEDIA.txt
-          test "$(find "$target_dir" -maxdepth 1 -name '*.webp' | wc -l)" -eq 19
-          test "$(find "$target_dir" -maxdepth 1 -name '*.png' | wc -l)" -eq 19
+          test "$(find "$target_dir" -maxdepth 1 -name '*.webp' | wc -l)" -eq "$(wc -l < app/exercise-media.txt)"
+          test "$(find "$target_dir" -maxdepth 1 -name '*.png' | wc -l)" -eq "$(wc -l < app/exercise-media.txt)"
 
       - uses: actions/setup-java@v4
         with:

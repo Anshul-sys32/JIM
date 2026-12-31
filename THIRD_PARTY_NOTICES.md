@@ -2,7 +2,7 @@
 
 ## OpenReps exercise animations and images
 
-JIM includes 19 exercise-specific animation previews from the OpenReps project:
+JIM includes 83 exercise-specific animation previews from the OpenReps project:
 
 - Project: https://github.com/murillowelsi/openreps
 - Source media revision: `24607f40d33efed4be73fa675316bf91b129367c` (`gh-pages` branch)
@@ -12,7 +12,7 @@ JIM includes 19 exercise-specific animation previews from the OpenReps project:
 - Upstream license file: `LICENSE-MEDIA` at the pinned revision.
 - Attribution: “Exercise animations by OpenReps” (also displayed in the exercise preview in JIM).
 
-The animation files are redistributed in the APK under the same CC BY 4.0 terms. The mapping from JIM exercise IDs to OpenReps source IDs is documented in [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md).
+The animation files are redistributed in the APK under the same CC BY 4.0 terms. The mapping from JIM exercise IDs to OpenReps source IDs is documented in [app/exercise-media.txt](app/exercise-media.txt).
 
 ## License integrity
 
