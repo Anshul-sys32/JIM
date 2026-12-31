@@ -4,6 +4,12 @@
   "use strict";
   const canvas = document.querySelector("canvas");
   const status = document.querySelector("#status");
+  // Say on screen what went wrong, so a failure on a phone can be reported.
+  const fail = (reason) => {
+    status.hidden = false;
+    status.textContent = `The body model could not be shown: ${reason}`;
+  };
+  window.addEventListener("error", (e) => fail(e.message));
   const gl = canvas.getContext("webgl", { antialias: true });
   if (!gl) { status.textContent = "3D is not supported on this device."; return; }
 
@@ -37,6 +43,7 @@
   gl.attachShader(program, shader(gl.VERTEX_SHADER, vertexShader));
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragmentShader));
   gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { fail("the 3D shader did not start."); return; }
   gl.useProgram(program);
   const attribute = (name) => gl.getAttribLocation(program, name);
   const uniform = (name) => gl.getUniformLocation(program, name);
@@ -132,6 +139,7 @@
 
   function paint() {
     queued = false;
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     frame(colors.background);
     gl.uniform1f(un.flatColor, 0);
     for (const part of parts) {
@@ -207,6 +215,8 @@
   });
   canvas.addEventListener("pointercancel", (e) => pointers.delete(e.pointerId));
   window.addEventListener("resize", draw);
+  new ResizeObserver(draw).observe(canvas);
+  canvas.addEventListener("webglcontextlost", () => fail("the graphics memory was reset. Reopen this screen."));
 
   const hex = (value) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
   window.jim = {
@@ -223,5 +233,5 @@
   fetch("body.bin")
     .then((response) => response.arrayBuffer())
     .then((data) => { load(data); window.Android && window.Android.onReady(); })
-    .catch(() => { status.textContent = "The body model could not be loaded."; });
+    .catch((error) => fail(error.message));
 })();
