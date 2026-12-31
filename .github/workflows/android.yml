@@ -16,7 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://raw.githubusercontent.com/murillowelsi/openreps/24607f40d33efed4be73fa675316bf91b129367c"
-          target_dir="app/src/main/assets/viewer/media"
+          target_dir="app/src/main/assets/media"
           mkdir -p "$target_dir"
           while IFS='|' read -r jim_id source_id; do
             curl -fsSL "$base/media/male/small/$source_id.webp" -o "$target_dir/$jim_id.webp"
@@ -42,19 +42,9 @@ jobs:
           plank|plank
           deadbug|dead-bug
           MAPPINGS
-          curl -fsSL "$base/LICENSE-MEDIA" -o app/src/main/assets/viewer/OPENREPS-LICENSE-MEDIA.txt
+          curl -fsSL "$base/LICENSE-MEDIA" -o app/src/main/assets/OPENREPS-LICENSE-MEDIA.txt
           test "$(find "$target_dir" -maxdepth 1 -name '*.webp' | wc -l)" -eq 19
           test "$(find "$target_dir" -maxdepth 1 -name '*.png' | wc -l)" -eq 19
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Bundle the offline exercise viewer
-        run: |
-          npm install --prefix viewer --no-audit --no-fund
-          npm run build --prefix viewer
-          test -s app/src/main/assets/viewer/viewer.js
 
       - uses: actions/setup-java@v4
         with:
@@ -63,6 +53,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Unit tests
+        run: gradle --no-daemon testDebugUnitTest
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload debug APK
