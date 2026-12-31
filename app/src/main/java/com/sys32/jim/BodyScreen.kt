@@ -2,6 +2,7 @@ package com.sys32.jim
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -116,6 +117,8 @@ private fun hex(color: Color) = "#%06X".format(color.toArgb() and 0xFFFFFF)
 @SuppressLint("SetJavaScriptEnabled")
 private fun bodyView(context: Context, onPick: (String) -> Unit, onReady: () -> Unit): WebView =
     WebView(context).apply {
+        // Without this the page's height is zero inside Compose and nothing is drawn.
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         settings.javaScriptEnabled = true
         settings.allowFileAccess = false
         settings.allowContentAccess = false
