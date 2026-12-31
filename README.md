@@ -10,7 +10,7 @@ JIM is designed as a premium training product: deep charcoal surfaces, precise t
 
 - **Today:** weekly progress, one-tap workout builder (location, focus, length), swap or remove exercises.
 - **Workout:** prefilled reps and weight from your last session, rest timer, undo, resumes if the app is closed.
-- **Exercises:** 19 movements with offline animated demos, form cues, search and muscle filters.
+- **Exercises:** 83 movements with offline animated demos, form cues, search and muscle filters.
 - **History:** every set of every workout, with totals.
 - Eight colour themes. No account or network needed.
 

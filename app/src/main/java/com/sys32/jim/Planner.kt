@@ -13,8 +13,18 @@ object Planner {
         "Core" to setOf("Core"),
     )
 
-    fun available(mode: String, group: String): List<Exercise> =
-        TrainingData.catalog.filter { mode in it.modes && it.muscle in groups[group].orEmpty() }
+    private fun suits(exercise: Exercise, mode: String, level: String) =
+        mode in exercise.modes && !(exercise.advanced && level == "Beginner")
+
+    fun available(mode: String, group: String, level: String): List<Exercise> =
+        TrainingData.catalog.filter { suits(it, mode, level) && it.muscle in groups[group].orEmpty() }
+
+    /** Alternates muscles, so a "Legs" slot is not spent on calves twice in a row. */
+    private fun spread(exercises: List<Exercise>, random: Random): List<Exercise> =
+        exercises.shuffled(random).groupBy { it.muscle }.values
+            .flatMap { sameMuscle -> sameMuscle.mapIndexed { turn, exercise -> turn to exercise } }
+            .sortedBy { it.first }
+            .map { it.second }
 
     fun exerciseCount(minutes: Int): Int = when {
         minutes <= 30 -> 4
@@ -48,7 +58,7 @@ object Planner {
     ): List<Exercise> {
         val wanted = groups.keys.filter { targets.isEmpty() || it in targets }
         val queues = wanted.shuffled(random)
-            .map { ArrayDeque(available(mode, it).shuffled(random)) }
+            .map { ArrayDeque(spread(available(mode, it, level), random)) }
             .filter { it.isNotEmpty() }
         val count = exerciseCount(minutes)
         val chosen = mutableListOf<Exercise>()
@@ -63,9 +73,9 @@ object Planner {
     }
 
     /** A different movement for the same muscle, else the same body group. */
-    fun alternative(current: Exercise, plan: List<Exercise>, mode: String, random: Random = Random.Default): Exercise? {
+    fun alternative(current: Exercise, plan: List<Exercise>, mode: String, level: String, random: Random = Random.Default): Exercise? {
         val used = plan.map { it.id }.toSet()
-        val pool = TrainingData.catalog.filter { mode in it.modes && it.id !in used }
+        val pool = TrainingData.catalog.filter { suits(it, mode, level) && it.id !in used }
         val group = groups.values.firstOrNull { current.muscle in it }.orEmpty()
         val match = pool.filter { it.muscle == current.muscle }.ifEmpty { pool.filter { it.muscle in group } }
         val pick = match.randomOrNull(random) ?: return null

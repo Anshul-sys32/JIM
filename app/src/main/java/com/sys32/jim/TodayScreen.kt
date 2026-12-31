@@ -45,7 +45,7 @@ fun TodayScreen(
     val week = logs.filter { it.date >= weekAgo }
 
     fun generate() {
-        val usable = targets.filter { Planner.available(mode, it).isNotEmpty() }.toSet()
+        val usable = targets.filter { Planner.available(mode, it, level).isNotEmpty() }.toSet()
         onPlan(Planner.plan(mode, goal, level, usable, duration))
     }
 
@@ -94,9 +94,9 @@ fun TodayScreen(
                 Muted("Focus (none selected = full body)")
                 Chips(
                     Planner.groups.keys.toList(),
-                    selected = { it in targets && Planner.available(mode, it).isNotEmpty() },
+                    selected = { it in targets && Planner.available(mode, it, level).isNotEmpty() },
                     onClick = { targets = if (it in targets) targets - it else targets + it },
-                    enabled = { Planner.available(mode, it).isNotEmpty() },
+                    enabled = { Planner.available(mode, it, level).isNotEmpty() },
                 )
                 Muted("Time")
                 Chips(listOf("30", "45", "60"), { Planner.exerciseCount(it.toInt()) == Planner.exerciseCount(duration) }, {
@@ -120,7 +120,7 @@ fun TodayScreen(
                 }
             }
             itemsIndexed(plan, key = { _, it -> it.id }) { index, exercise ->
-                val swap = Planner.alternative(exercise, plan, mode)
+                val swap = Planner.alternative(exercise, plan, mode, level)
                 Panel(onClick = { onSelect(exercise) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
