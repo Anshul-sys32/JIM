@@ -11,10 +11,11 @@ JIM is designed as a premium training product: deep charcoal surfaces, precise t
 - **Today:** weekly progress, one-tap workout builder (location, focus, length), swap or remove exercises.
 - **Workout:** prefilled reps and weight from your last session, rest timer, undo, resumes if the app is closed.
 - **Exercises:** 83 movements with offline animated demos, form cues, search and muscle filters.
+- **Muscle map:** rotatable 3D body; tap any of 45 muscles for its name, role and exercises.
 - **History:** every set of every workout, with totals.
 - Eight colour themes. No account or network needed.
 
-Exercise animations are from OpenReps (CC BY 4.0): [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Exercise animations are from OpenReps (CC BY 4.0): [docs/EXERCISE_DEMOS.md](docs/EXERCISE_DEMOS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The 3D anatomy is from BodyParts3D (CC BY-SA 2.1 JP).
 
 ## Engineering principles
 

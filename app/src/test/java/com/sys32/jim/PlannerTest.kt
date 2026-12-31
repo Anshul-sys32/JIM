@@ -59,4 +59,16 @@ class PlannerTest {
             assertTrue(plan.none { it.advanced })
         }
     }
+
+    @Test fun bodyModelAndMuscleListMatch() {
+        val bytes = File("src/main/assets/body/body.bin").readBytes()
+        val length = (0..3).sumOf { (bytes[it].toInt() and 0xFF) shl (8 * it) }
+        val header = String(bytes, 4, length)
+        val meshes = Regex("\"key\":\"(\\w+)\"").findAll(header).map { it.groupValues[1] }.toSet()
+        assertEquals(meshes - "bone", Anatomy.muscles.map { it.key }.toSet())
+    }
+
+    @Test fun everyMuscleExerciseExists() {
+        Anatomy.muscles.forEach { assertEquals(it.key, it.exerciseIds.size, it.exercises.size) }
+    }
 }

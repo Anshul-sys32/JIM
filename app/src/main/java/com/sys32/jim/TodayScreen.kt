@@ -30,6 +30,7 @@ fun TodayScreen(
     onPalette: (String) -> Unit,
     onPlan: (List<Exercise>) -> Unit,
     onSelect: (Exercise) -> Unit,
+    onBody: () -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,6 +85,19 @@ fun TodayScreen(
                             Muted(group)
                         }
                     }
+                }
+            }
+        }
+        item {
+            Panel(onClick = onBody) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Accessibility, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("3D muscle map", style = MaterialTheme.typography.titleMedium)
+                        Muted("Tap a muscle to see how to train it")
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                 }
             }
         }

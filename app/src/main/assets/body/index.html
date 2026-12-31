@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#090b0a}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:#98a19b;font:14px system-ui,sans-serif;pointer-events:none}
+#status[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas aria-label="3D body. Drag to rotate, pinch to zoom, tap a muscle."></canvas>
+<div id="status">Loading body…</div>
+<script src="viewer.js"></script>
+</body>
+</html>
