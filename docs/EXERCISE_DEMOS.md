@@ -2,7 +2,7 @@
 
 ## Implementation
 
-JIM bundles exercise-specific looping 3D-rendered animations from OpenReps. The previews are local WebP files (with PNG still-image alternatives), rendered in the existing Android WebView. They work offline after installation; no runtime API, account, or network request is needed. The native Compose screens and original app layout remain unchanged.
+JIM bundles exercise-specific looping 3D-rendered animations from OpenReps. The previews are local WebP files (with PNG still-image alternatives), shown in a native Android `ImageView`. They work offline after installation; no runtime API, account, or network request is needed.
 
 These are pre-rendered 3D animation loops, not orbitable GLB models. The source animation is matched by movement name, not by broad muscle category. JIM does not substitute unrelated movements or invent pose cycles.
 
@@ -43,9 +43,9 @@ All 19 current JIM exercises have a source animation. CI copies both the 480 px 
 
 ## Build and runtime
 
-The Android Actions workflow checks out the pinned OpenReps media revision, copies the 19 mapped WebP/PNG pairs into `app/src/main/assets/viewer/media/`, bundles the small offline viewer script, and builds the APK. A CI assertion fails if any of the 19 WebP or PNG files is missing.
+The Android Actions workflow checks out the pinned OpenReps media revision, copies the 19 mapped WebP/PNG pairs into `app/src/main/assets/media/`, and builds the APK. A CI assertion fails if any of the 19 WebP or PNG files is missing.
 
-The WebView uses AndroidX WebViewAssetLoader and loads only app-bundled assets. When reduced motion is requested by the system, JIM displays the corresponding still PNG instead of the looping WebP.
+On Android 9 and later JIM plays the WebP loop. When system animations are turned off, or on Android 8, it shows the still PNG.
 
 ## Adding exercises
 
